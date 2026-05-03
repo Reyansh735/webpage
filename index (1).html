@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TaskFlow – Project & Task Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d10;--bg2:#16161a;--bg3:#1e1e24;--bg4:#27272f;
+  --border:#2e2e38;--border2:#3e3e4e;
+  --text:#eeeef4;--text2:#9898aa;--text3:#55556a;
+  --accent:#7c6ff7;--accent2:#5a54cc;--accentbg:rgba(124,111,247,0.13);
+  --green:#34d399;--greenbg:rgba(52,211,153,0.13);
+  --amber:#fbbf24;--amberbg:rgba(251,191,36,0.13);
+  --red:#f87171;--redbg:rgba(248,113,113,0.13);
+  --blue:#60a5fa;--bluebg:rgba(96,165,250,0.13);
+  --r:10px;--r2:14px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.5}
+.hidden{display:none!important}
+button,input,select{font-family:inherit}
+select option{background:var(--bg2);color:var(--text)}
+
+/* ── AUTH ── */
+#auth{min-height:100vh;display:flex;align-items:center;justify-content:center}
+.auth-wrap{width:100%;max-width:420px;padding:1rem}
+.auth-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:2.5rem}
+.logo{font-size:22px;font-weight:600;color:var(--accent);margin-bottom:4px}
+.logo-sub{color:var(--text2);font-size:13px;margin-bottom:2rem}
+.tabs{display:flex;gap:4px;background:var(--bg3);border-radius:8px;padding:4px;margin-bottom:1.5rem}
+.tab{flex:1;padding:7px;text-align:center;border-radius:6px;cursor:pointer;color:var(--text2);font-size:13px;font-weight:500;border:none;background:transparent;transition:.2s}
+.tab.on{background:var(--bg);color:var(--text)}
+.fg{margin-bottom:1rem}
+.fg label{display:block;font-size:12px;color:var(--text2);margin-bottom:5px;font-weight:500}
+.fg input,.fg select{width:100%;padding:9px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;outline:none;transition:.2s}
+.fg input:focus,.fg select:focus{border-color:var(--accent)}
+.btn{padding:9px 18px;border-radius:8px;border:none;cursor:pointer;font-size:14px;font-weight:500;transition:.18s;display:inline-flex;align-items:center;gap:6px}
+.btn-p{background:var(--accent);color:#fff}.btn-p:hover{background:var(--accent2)}
+.btn-g{background:transparent;color:var(--text2);border:1px solid var(--border)}.btn-g:hover{background:var(--bg3);color:var(--text)}
+.btn-d{background:var(--redbg);color:var(--red);border:1px solid rgba(248,113,113,.2)}.btn-d:hover{background:rgba(248,113,113,.2)}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-full{width:100%;justify-content:center}
+.err{color:var(--red);font-size:12px;margin-top:.5rem}
+.hint{margin-top:1rem;padding:10px 12px;background:var(--accentbg);border-radius:8px;font-size:12px;color:var(--text2);line-height:1.6}
+.hint strong{color:var(--text)}
+
+/* ── APP LAYOUT ── */
+#app{display:flex;min-height:100vh}
+.side{width:220px;min-width:220px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column}
+.side-logo{padding:1.3rem 1.3rem 1.1rem;font-size:18px;font-weight:600;color:var(--accent);border-bottom:1px solid var(--border)}
+.side-sec{padding:.9rem 1.3rem .4rem;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text3);font-weight:600}
+.nav{display:flex;align-items:center;gap:9px;padding:8px 1.3rem;cursor:pointer;color:var(--text2);font-size:13px;font-weight:500;border:none;background:transparent;width:100%;text-align:left;border-left:2px solid transparent;transition:.15s}
+.nav:hover{color:var(--text);background:var(--bg3)}
+.nav.on{color:var(--accent);background:var(--accentbg);border-left-color:var(--accent)}
+.nav-ico{font-size:15px;width:16px;text-align:center}
+.side-bot{margin-top:auto;padding:1rem 1.3rem;border-top:1px solid var(--border)}
+.uchip{display:flex;align-items:center;gap:8px}
+.av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
+.av-pu{background:var(--accentbg);color:var(--accent)}
+.av-gr{background:var(--greenbg);color:var(--green)}
+.av-bl{background:var(--bluebg);color:var(--blue)}
+.av-am{background:var(--amberbg);color:var(--amber)}
+.uname{font-size:12px;font-weight:500}
+.urole{font-size:10px;color:var(--text3)}
+.lgbtn{margin-top:.6rem;width:100%;padding:6px;background:transparent;border:1px solid var(--border);border-radius:6px;color:var(--text3);cursor:pointer;font-size:12px;transition:.15s}
+.lgbtn:hover{color:var(--red);border-color:var(--red)}
+.main{flex:1;overflow:auto}
+.mhdr{padding:1.5rem 2rem 0;display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+.ptitle{font-size:20px;font-weight:600;letter-spacing:-.3px}
+.ptitle span{color:var(--text2);font-size:14px;font-weight:400;margin-left:6px}
+.content{padding:0 2rem 2.5rem}
+
+/* ── CARDS & GRIDS ── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:1.2rem}
+.stat-g{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:1.5rem}
+.stat{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:1rem 1.2rem}
+.stat-lbl{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;font-weight:600;margin-bottom:6px}
+.stat-val{font-size:28px;font-weight:600;letter-spacing:-1px}
+.stat-sub{font-size:11px;color:var(--text2);margin-top:2px}
+.c-pu{color:var(--accent)}.c-gr{color:var(--green)}.c-am{color:var(--amber)}.c-re{color:var(--red)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.shdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.stitle{font-size:14px;font-weight:600}
+
+/* ── PROJECTS ── */
+.plist{display:grid;gap:10px}
+.pc{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:1rem 1.2rem;transition:.15s}
+.pc:hover{border-color:var(--border2)}
+.ptop{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:5px}
+.pname{font-weight:600;font-size:13px}
+.pdesc{font-size:12px;color:var(--text2);margin-bottom:10px}
+.bdg{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600;white-space:nowrap}
+.b-act{background:var(--greenbg);color:var(--green)}
+.b-pau{background:var(--amberbg);color:var(--amber)}
+.b-don{background:var(--bluebg);color:var(--blue)}
+.b-adm{background:var(--accentbg);color:var(--accent)}
+.b-mem{background:var(--bg4);color:var(--text2)}
+.b-hi{background:var(--redbg);color:var(--red)}
+.b-me{background:var(--amberbg);color:var(--amber)}
+.b-lo{background:var(--greenbg);color:var(--green)}
+.b-td{background:var(--bg4);color:var(--text2)}
+.b-ip{background:var(--amberbg);color:var(--amber)}
+.b-ov{background:var(--redbg);color:var(--red)}
+.pbar{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden;margin-bottom:6px}
+.pfill{height:100%;border-radius:2px;background:var(--accent);transition:.4s}
+.pfoot{display:flex;justify-content:space-between;font-size:11px;color:var(--text3)}
+.pact{display:flex;gap:6px;flex-shrink:0;margin-left:8px}
+
+/* ── KANBAN ── */
+.kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.kcol{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:1rem}
+.khdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem}
+.ktitle{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.kcount{font-size:11px;padding:1px 7px;border-radius:20px;background:var(--bg4);color:var(--text3)}
+.tc{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer;transition:.15s}
+.tc:hover{border-color:var(--border2)}
+.ttitle{font-size:13px;font-weight:500;margin-bottom:4px}
+.tmeta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:7px}
+.asgn{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text2)}
+.mav{width:16px;height:16px;border-radius:50%;background:var(--accentbg);color:var(--accent);font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* ── TEAM ── */
+.mrow{display:flex;align-items:center;gap:12px;padding:10px 1.2rem;background:var(--bg3);border-radius:8px;border:1px solid var(--border);margin-bottom:8px}
+.minfo{flex:1}
+.mname{font-size:13px;font-weight:500}
+.meml{font-size:11px;color:var(--text3)}
+.mact{display:flex;align-items:center;gap:6px}
+
+/* ── MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:1000}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r2);padding:1.5rem;width:490px;max-width:95vw;max-height:90vh;overflow-y:auto}
+.mtitle{font-size:16px;font-weight:600;margin-bottom:1.2rem}
+.mfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:1.2rem}
+.divider{height:1px;background:var(--border);margin:.8rem 0}
+.obanner{background:var(--redbg);border:1px solid rgba(248,113,113,.2);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--red);margin-bottom:10px}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:10px 16px;font-size:13px;color:var(--text);z-index:9999;transform:translateY(16px);opacity:0;transition:.25s;pointer-events:none;max-width:280px}
+#toast.show{transform:translateY(0);opacity:1}
+#toast.ok{border-left:3px solid var(--green)}
+#toast.bad{border-left:3px solid var(--red)}
+
+/* ── MISC ── */
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--text3);font-size:13px}
+.tx-sm{font-size:12px}.tx-xs{font-size:11px}.tx-m{color:var(--text2)}
+.mt8{margin-top:8px}.mt16{margin-top:16px}.mb8{margin-bottom:8px}
+.flex{display:flex}.g6{gap:6px}.g8{gap:8px}.g12{gap:12px}.ac{align-items:center}.jb{justify-content:space-between}
+</style>
+</head>
+<body>
+
+<!-- ══ AUTH ══ -->
+<div id="auth">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="logo">⬡ TaskFlow</div>
+      <div class="logo-sub">Project & task management for modern teams</div>
+      <div class="tabs">
+        <button class="tab on" id="t-login" onclick="swTab('login')">Log In</button>
+        <button class="tab" id="t-signup" onclick="swTab('signup')">Sign Up</button>
+      </div>
+
+      <div id="f-login">
+        <div class="fg"><label>Email</label><input id="l-email" type="email" value="admin@demo.com"/></div>
+        <div class="fg"><label>Password</label><input id="l-pwd" type="password" value="password"/></div>
+        <p class="err hidden" id="l-err"></p>
+        <button class="btn btn-p btn-full mt16" onclick="doLogin()">Log In</button>
+        <div class="hint"><strong>Demo accounts</strong><br>
+          admin@demo.com / password &rarr; Admin<br>
+          member@demo.com / password &rarr; Member
+        </div>
+      </div>
+
+      <div id="f-signup" class="hidden">
+        <div class="fg"><label>Full Name</label><input id="s-name" type="text" placeholder="Your name"/></div>
+        <div class="fg"><label>Email</label><input id="s-email" type="email" placeholder="you@example.com"/></div>
+        <div class="fg"><label>Password (min 6 chars)</label><input id="s-pwd" type="password" placeholder="••••••••"/></div>
+        <div class="fg"><label>Role</label><select id="s-role"><option>Member</option><option>Admin</option></select></div>
+        <p class="err hidden" id="s-err"></p>
+        <button class="btn btn-p btn-full mt16" onclick="doSignup()">Create Account</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app" class="hidden">
+  <nav class="side">
+    <div class="side-logo">⬡ TaskFlow</div>
+    <div class="side-sec">Menu</div>
+    <button class="nav on" id="n-dash" onclick="go('dash')"><span class="nav-ico">◈</span> Dashboard</button>
+    <button class="nav" id="n-proj" onclick="go('proj')"><span class="nav-ico">▣</span> Projects</button>
+    <button class="nav" id="n-tasks" onclick="go('tasks')"><span class="nav-ico">✓</span> My Tasks</button>
+    <button class="nav" id="n-team" onclick="go('team')"><span class="nav-ico">◎</span> Team</button>
+    <div class="side-bot">
+      <div class="uchip">
+        <div class="av av-pu" id="s-av">AD</div>
+        <div><div class="uname" id="s-name2">Admin</div><div class="urole" id="s-role2">Admin</div></div>
+      </div>
+      <button class="lgbtn" onclick="doLogout()">Log out</button>
+    </div>
+  </nav>
+
+  <div class="main">
+
+    <!-- Dashboard -->
+    <div id="p-dash">
+      <div class="mhdr">
+        <div class="ptitle">Dashboard</div>
+        <button class="btn btn-p btn-sm" onclick="openTask()">+ New Task</button>
+      </div>
+      <div class="content">
+        <div class="stat-g">
+          <div class="stat"><div class="stat-lbl">Projects</div><div class="stat-val c-pu" id="d-proj">0</div><div class="stat-sub">active</div></div>
+          <div class="stat"><div class="stat-lbl">My Tasks</div><div class="stat-val c-gr" id="d-my">0</div><div class="stat-sub">assigned to me</div></div>
+          <div class="stat"><div class="stat-lbl">In Progress</div><div class="stat-val c-am" id="d-ip">0</div><div class="stat-sub">tasks</div></div>
+          <div class="stat"><div class="stat-lbl">Overdue</div><div class="stat-val c-re" id="d-ov">0</div><div class="stat-sub">tasks</div></div>
+        </div>
+        <div class="two">
+          <div class="card"><div class="shdr"><div class="stitle">Recent Tasks</div></div><div id="d-tasks"></div></div>
+          <div class="card"><div class="shdr"><div class="stitle">Active Projects</div></div><div id="d-projs"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Projects -->
+    <div id="p-proj" class="hidden">
+      <div class="mhdr">
+        <div class="ptitle">Projects</div>
+        <button class="btn btn-p btn-sm" id="new-proj-btn" onclick="openProj()">+ New Project</button>
+      </div>
+      <div class="content"><div class="plist" id="proj-list"></div></div>
+    </div>
+
+    <!-- Tasks Kanban -->
+    <div id="p-tasks" class="hidden">
+      <div class="mhdr">
+        <div class="ptitle">Tasks <span id="tasks-sub"></span></div>
+        <button class="btn btn-p btn-sm" onclick="openTask()">+ New Task</button>
+      </div>
+      <div class="content"><div class="kanban" id="kanban"></div></div>
+    </div>
+
+    <!-- Team -->
+    <div id="p-team" class="hidden">
+      <div class="mhdr">
+        <div class="ptitle">Team</div>
+        <button class="btn btn-p btn-sm" id="inv-btn" onclick="openInvite()">+ Invite Member</button>
+      </div>
+      <div class="content"><div class="card"><div id="team-list"></div></div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ MODALS ══ -->
+<div id="ov" class="overlay hidden" onclick="ovClick(event)">
+
+  <!-- Project modal -->
+  <div id="m-proj" class="modal hidden">
+    <div class="mtitle" id="mp-title">New Project</div>
+    <div class="fg"><label>Name</label><input id="mp-name" type="text" placeholder="e.g. Website Redesign"/></div>
+    <div class="fg"><label>Description</label><input id="mp-desc" type="text" placeholder="Short description"/></div>
+    <div class="fg"><label>Status</label><select id="mp-status"><option>Active</option><option>Paused</option><option>Done</option></select></div>
+    <div class="mfoot">
+      <button class="btn btn-g" onclick="closeM()">Cancel</button>
+      <button class="btn btn-p" id="mp-save" onclick="saveProj()">Create Project</button>
+    </div>
+  </div>
+
+  <!-- Task modal -->
+  <div id="m-task" class="modal hidden">
+    <div class="mtitle" id="mt-title">New Task</div>
+    <div class="fg"><label>Title</label><input id="mt-title-i" type="text" placeholder="e.g. Design landing page"/></div>
+    <div class="fg"><label>Description</label><input id="mt-desc" type="text" placeholder="Optional details"/></div>
+    <div class="fg"><label>Project</label><select id="mt-proj"></select></div>
+    <div class="fg"><label>Assign To</label><select id="mt-assign"></select></div>
+    <div class="fg"><label>Priority</label><select id="mt-prio"><option>High</option><option>Medium</option><option>Low</option></select></div>
+    <div class="fg"><label>Status</label><select id="mt-status"><option value="todo">To Do</option><option value="inprogress">In Progress</option><option value="done">Done</option></select></div>
+    <div class="fg"><label>Due Date</label><input id="mt-due" type="date"/></div>
+    <div class="mfoot">
+      <button class="btn btn-g" onclick="closeM()">Cancel</button>
+      <button class="btn btn-p" id="mt-save" onclick="saveTask()">Create Task</button>
+    </div>
+  </div>
+
+  <!-- Invite modal -->
+  <div id="m-inv" class="modal hidden">
+    <div class="mtitle">Invite Team Member</div>
+    <div class="fg"><label>Full Name</label><input id="i-name" type="text" placeholder="Full name"/></div>
+    <div class="fg"><label>Email</label><input id="i-email" type="email" placeholder="email@example.com"/></div>
+    <div class="fg"><label>Role</label><select id="i-role"><option>Member</option><option>Admin</option></select></div>
+    <div class="mfoot">
+      <button class="btn btn-g" onclick="closeM()">Cancel</button>
+      <button class="btn btn-p" onclick="saveInvite()">Add Member</button>
+    </div>
+  </div>
+
+  <!-- Task detail modal -->
+  <div id="m-detail" class="modal hidden">
+    <div class="mtitle" id="det-title"></div>
+    <div id="det-body"></div>
+    <div class="mfoot" id="det-foot"></div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── Data ──────────────────────────────────────────────
+var users = [
+  {id:1,name:'Admin User',email:'admin@demo.com',pwd:'password',role:'Admin'},
+  {id:2,name:'Sam Member',email:'member@demo.com',pwd:'password',role:'Member'}
+];
+var projects = [
+  {id:1,name:'Website Redesign',desc:'Full redesign of the company website',status:'Active',owner:1},
+  {id:2,name:'Mobile App v2',desc:'Next major release of the mobile app',status:'Active',owner:1},
+  {id:3,name:'Q4 Marketing',desc:'End-of-year marketing campaign assets',status:'Paused',owner:1}
+];
+var tasks = [
+  {id:1,title:'Design hero section',desc:'New hero mockups for homepage',proj:1,assign:2,prio:'High',status:'todo',due:'2026-05-10'},
+  {id:2,title:'Write homepage copy',desc:'SEO-optimised homepage text',proj:1,assign:1,prio:'Medium',status:'inprogress',due:'2026-04-28'},
+  {id:3,title:'Setup CI/CD pipeline',desc:'GitHub Actions workflow',proj:2,assign:1,prio:'High',status:'done',due:'2026-05-01'},
+  {id:4,title:'User auth flow',desc:'JWT login and signup',proj:2,assign:2,prio:'High',status:'inprogress',due:'2026-05-08'},
+  {id:5,title:'Create ad creatives',desc:'Social media ads for Q4',proj:3,assign:2,prio:'Low',status:'todo',due:'2026-05-20'},
+  {id:6,title:'Competitor analysis',desc:'Research 5 competitors',proj:3,assign:1,prio:'Medium',status:'todo',due:'2026-04-25'}
+];
+var uid=20, pid=20, tid=20;
+var me = null;
+var editTask = null, editProj = null;
+
+// ── Helpers ───────────────────────────────────────────
+function ini(name){ return name.split(' ').map(function(w){return w[0];}).join('').toUpperCase().slice(0,2); }
+function user(id){ return users.find(function(u){return u.id===id;}); }
+function proj(id){ return projects.find(function(p){return p.id===id;}); }
+function today(){ return new Date().toISOString().slice(0,10); }
+function isOverdue(t){ return t.due && t.due < today() && t.status !== 'done'; }
+function slbl(s){ return s==='todo'?'To Do':s==='inprogress'?'In Progress':'Done'; }
+function sbdg(s){ return s==='todo'?'b-td':s==='inprogress'?'b-ip':'b-don'; }
+function avCls(id){ var c=['av-pu','av-gr','av-bl','av-am']; return c[id%4]; }
+function toast(msg, ok){
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'show ' + (ok===false?'bad':'ok');
+  clearTimeout(el._t);
+  el._t = setTimeout(function(){ el.className=''; }, 2800);
+}
+function err(id, msg){
+  var el = document.getElementById(id);
+  el.textContent = msg;
+  el.classList.remove('hidden');
+}
+function hideErr(id){ document.getElementById(id).classList.add('hidden'); }
+function $(id){ return document.getElementById(id); }
+function isAdmin(){ return me && me.role === 'Admin'; }
+
+// ── Auth ──────────────────────────────────────────────
+function swTab(t){
+  $('t-login').classList.toggle('on', t==='login');
+  $('t-signup').classList.toggle('on', t==='signup');
+  $('f-login').classList.toggle('hidden', t!=='login');
+  $('f-signup').classList.toggle('hidden', t!=='signup');
+}
+function doLogin(){
+  hideErr('l-err');
+  var e = $('l-email').value.trim(), p = $('l-pwd').value;
+  var u = users.find(function(x){ return x.email===e && x.pwd===p; });
+  if(!u){ err('l-err','Invalid email or password.'); return; }
+  boot(u);
+}
+function doSignup(){
+  hideErr('s-err');
+  var name=$('s-name').value.trim(), email=$('s-email').value.trim(), pwd=$('s-pwd').value, role=$('s-role').value;
+  if(!name||!email||!pwd){ err('s-err','All fields are required.'); return; }
+  if(pwd.length<6){ err('s-err','Password must be at least 6 characters.'); return; }
+  if(users.find(function(u){return u.email===email;})){ err('s-err','Email already registered.'); return; }
+  var u = {id:uid++,name:name,email:email,pwd:pwd,role:role};
+  users.push(u);
+  boot(u);
+}
+function boot(u){
+  me = u;
+  $('auth').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  $('s-av').textContent = ini(u.name);
+  $('s-name2').textContent = u.name;
+  $('s-role2').textContent = u.role;
+  $('s-av').className = 'av ' + avCls(u.id);
+  $('new-proj-btn').style.display = isAdmin() ? '' : 'none';
+  $('inv-btn').style.display = isAdmin() ? '' : 'none';
+  go('dash');
+}
+function doLogout(){
+  me = null;
+  $('app').classList.add('hidden');
+  $('auth').classList.remove('hidden');
+  $('l-email').value='admin@demo.com'; $('l-pwd').value='password';
+  swTab('login');
+}
+
+// ── Navigation ────────────────────────────────────────
+function go(p){
+  ['dash','proj','tasks','team'].forEach(function(k){
+    $('p-'+k).classList.toggle('hidden', k!==p);
+    $('n-'+k).classList.toggle('on', k===p);
+  });
+  if(p==='dash') rDash();
+  if(p==='proj') rProj();
+  if(p==='tasks') rKanban();
+  if(p==='team') rTeam();
+}
+
+// ── Dashboard ─────────────────────────────────────────
+function rDash(){
+  var td = today();
+  var myT = tasks.filter(function(t){return t.assign===me.id;});
+  $('d-proj').textContent = projects.filter(function(p){return p.status==='Active';}).length;
+  $('d-my').textContent = myT.length;
+  $('d-ip').textContent = tasks.filter(function(t){return t.status==='inprogress';}).length;
+  $('d-ov').textContent = tasks.filter(function(t){return isOverdue(t);}).length;
+
+  // Recent tasks
+  var recent = tasks.slice().reverse().slice(0,6);
+  $('d-tasks').innerHTML = recent.length ? recent.map(function(t){
+    var a = user(t.assign);
+    return '<div class="tc" onclick="openDetail('+t.id+')">' +
+      '<div class="ttitle">'+esc(t.title)+'</div>' +
+      '<div class="tmeta">' +
+      '<span class="bdg '+sbdg(t.status)+'">'+slbl(t.status)+'</span>' +
+      '<span class="bdg '+(t.prio==='High'?'b-hi':t.prio==='Medium'?'b-me':'b-lo')+'">'+t.prio+'</span>' +
+      (isOverdue(t)?'<span class="bdg b-ov">Overdue</span>':'') +
+      '<span class="asgn"><span class="mav">'+(a?ini(a.name):'?')+'</span>'+(a?esc(a.name):'Unassigned')+'</span>' +
+      '</div></div>';
+  }).join('') : '<div class="empty">No tasks yet.</div>';
+
+  // Active projects
+  var ap = projects.slice(0,4);
+  $('d-projs').innerHTML = ap.length ? ap.map(function(p){
+    var pt = tasks.filter(function(t){return t.proj===p.id;});
+    var done = pt.filter(function(t){return t.status==='done';}).length;
+    var pct = pt.length ? Math.round(done/pt.length*100) : 0;
+    return '<div class="pc" style="cursor:pointer" onclick="go(\'proj\')">' +
+      '<div class="ptop"><div class="pname">'+esc(p.name)+'</div><span class="bdg '+(p.status==='Active'?'b-act':p.status==='Paused'?'b-pau':'b-don')+'">'+p.status+'</span></div>' +
+      '<div class="pdesc tx-sm tx-m">'+esc(p.desc)+'</div>' +
+      '<div class="pbar"><div class="pfill" style="width:'+pct+'%"></div></div>' +
+      '<div class="pfoot"><span>'+pt.length+' tasks</span><span>'+pct+'% done</span></div>' +
+      '</div>';
+  }).join('') : '<div class="empty">No projects yet.</div>';
+}
+
+// ── Projects ──────────────────────────────────────────
+function rProj(){
+  $('new-proj-btn').style.display = isAdmin()?'':'none';
+  var td = today();
+  $('proj-list').innerHTML = projects.length ? projects.map(function(p){
+    var pt = tasks.filter(function(t){return t.proj===p.id;});
+    var done = pt.filter(function(t){return t.status==='done';}).length;
+    var ov = pt.filter(function(t){return isOverdue(t);}).length;
+    var pct = pt.length ? Math.round(done/pt.length*100) : 0;
+    return '<div class="pc">' +
+      '<div class="ptop">' +
+      '<div><div class="pname">'+esc(p.name)+'</div><div class="pdesc tx-sm tx-m mt8">'+esc(p.desc)+'</div></div>' +
+      '<div class="flex g6 ac">' +
+      '<span class="bdg '+(p.status==='Active'?'b-act':p.status==='Paused'?'b-pau':'b-don')+'">'+p.status+'</span>' +
+      (isAdmin() ? '<div class="pact"><button class="btn btn-g btn-sm" onclick="openEditProj('+p.id+')">Edit</button><button class="btn btn-d btn-sm" onclick="delProj('+p.id+')">Delete</button></div>' : '') +
+      '</div></div>' +
+      (ov ? '<div class="obanner">⚠ '+ov+' overdue task'+(ov>1?'s':'')+'</div>' : '') +
+      '<div class="pbar"><div class="pfill" style="width:'+pct+'%"></div></div>' +
+      '<div class="pfoot"><span>'+pt.length+' tasks · '+done+' done</span><span>'+pct+'% complete</span></div>' +
+      '</div>';
+  }).join('') : '<div class="empty">No projects yet. Create one above.</div>';
+}
+
+// ── Kanban ────────────────────────────────────────────
+function rKanban(){
+  $('tasks-sub').textContent = isAdmin() ? '(all team tasks)' : '(my tasks)';
+  var cols = [
+    {id:'todo',lbl:'To Do',cls:'c-pu'},
+    {id:'inprogress',lbl:'In Progress',cls:'c-am'},
+    {id:'done',lbl:'Done',cls:'c-gr'}
+  ];
+  var visible = isAdmin() ? tasks : tasks.filter(function(t){return t.assign===me.id;});
+  $('kanban').innerHTML = cols.map(function(col){
+    var ct = visible.filter(function(t){return t.status===col.id;});
+    return '<div class="kcol">' +
+      '<div class="khdr"><div class="ktitle '+col.cls+'">'+col.lbl+'</div><span class="kcount">'+ct.length+'</span></div>' +
+      (ct.length ? ct.map(function(t){
+        var a = user(t.assign), pr = proj(t.proj);
+        return '<div class="tc" onclick="openDetail('+t.id+')">' +
+          '<div class="ttitle">'+esc(t.title)+'</div>' +
+          (pr ? '<div class="tx-xs tx-m mt8">'+esc(pr.name)+'</div>' : '') +
+          '<div class="tmeta">' +
+          '<span class="bdg '+(t.prio==='High'?'b-hi':t.prio==='Medium'?'b-me':'b-lo')+'">'+t.prio+'</span>' +
+          (isOverdue(t)?'<span class="bdg b-ov">Overdue</span>':'') +
+          '<span class="asgn"><span class="mav">'+(a?ini(a.name):'?')+'</span>'+(a?esc(a.name):'?')+'</span>' +
+          '</div></div>';
+      }).join('') : '<div class="empty" style="padding:1.5rem 0">No tasks</div>') +
+      '</div>';
+  }).join('');
+}
+
+// ── Team ──────────────────────────────────────────────
+function rTeam(){
+  $('inv-btn').style.display = isAdmin()?'':'none';
+  $('team-list').innerHTML = users.map(function(u){
+    return '<div class="mrow">' +
+      '<div class="av '+avCls(u.id)+'">'+ini(u.name)+'</div>' +
+      '<div class="minfo"><div class="mname">'+esc(u.name)+'</div><div class="meml">'+esc(u.email)+'</div></div>' +
+      '<div class="mact">' +
+      '<span class="bdg '+(u.role==='Admin'?'b-adm':'b-mem')+'">'+u.role+'</span>' +
+      (isAdmin()&&u.id!==me.id ? '<button class="btn btn-d btn-sm" onclick="removeMember('+u.id+')">Remove</button>' : '') +
+      '</div></div>';
+  }).join('');
+}
+
+// ── Open Modals ───────────────────────────────────────
+function showOv(mid){
+  $('ov').classList.remove('hidden');
+  ['m-proj','m-task','m-inv','m-detail'].forEach(function(id){$( id).classList.add('hidden');});
+  $(mid).classList.remove('hidden');
+}
+function closeM(){ $('ov').classList.add('hidden'); editTask=null; editProj=null; }
+function ovClick(e){ if(e.target===$('ov')) closeM(); }
+
+function openProj(){
+  if(!isAdmin()){toast('Only Admins can create projects.',false);return;}
+  editProj=null;
+  $('mp-title').textContent='New Project';
+  $('mp-save').textContent='Create Project';
+  $('mp-save').onclick=saveProj;
+  $('mp-name').value=''; $('mp-desc').value=''; $('mp-status').value='Active';
+  showOv('m-proj');
+}
+function openEditProj(id){
+  if(!isAdmin()){toast('Only Admins can edit projects.',false);return;}
+  var p=proj(id); if(!p) return;
+  editProj=id;
+  $('mp-title').textContent='Edit Project';
+  $('mp-save').textContent='Save Changes';
+  $('mp-save').onclick=saveProj;
+  $('mp-name').value=p.name; $('mp-desc').value=p.desc; $('mp-status').value=p.status;
+  showOv('m-proj');
+}
+function saveProj(){
+  var name=$('mp-name').value.trim();
+  if(!name){toast('Project name is required.',false);return;}
+  if(editProj){
+    var p=proj(editProj);
+    p.name=name; p.desc=$('mp-desc').value.trim(); p.status=$('mp-status').value;
+    toast('Project updated!'); closeM(); rProj();
+  } else {
+    projects.push({id:pid++,name:name,desc:$('mp-desc').value.trim(),status:$('mp-status').value,owner:me.id});
+    toast('Project created!'); closeM(); rProj();
+  }
+}
+function delProj(id){
+  if(!isAdmin()){toast('Only Admins can delete projects.',false);return;}
+  projects=projects.filter(function(p){return p.id!==id;});
+  tasks=tasks.filter(function(t){return t.proj!==id;});
+  toast('Project deleted.'); rProj();
+}
+
+function openTask(){
+  editTask=null;
+  $('mt-title').textContent='New Task';
+  $('mt-save').textContent='Create Task';
+  $('mt-title-i').value=''; $('mt-desc').value=''; $('mt-due').value='';
+  fillTaskSelects();
+  showOv('m-task');
+}
+function openEditTask(id){
+  var t=tasks.find(function(x){return x.id===id;}); if(!t) return;
+  if(!isAdmin()&&t.assign!==me.id){toast('You can only edit your own tasks.',false);return;}
+  editTask=id;
+  $('mt-title').textContent='Edit Task';
+  $('mt-save').textContent='Save Changes';
+  fillTaskSelects();
+  $('mt-title-i').value=t.title; $('mt-desc').value=t.desc||'';
+  $('mt-proj').value=t.proj; $('mt-assign').value=t.assign;
+  $('mt-prio').value=t.prio; $('mt-status').value=t.status; $('mt-due').value=t.due||'';
+  closeM();
+  showOv('m-task');
+}
+function fillTaskSelects(){
+  $('mt-proj').innerHTML=projects.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+'</option>';}).join('');
+  $('mt-assign').innerHTML=users.map(function(u){return '<option value="'+u.id+'">'+esc(u.name)+' ('+u.role+')</option>';}).join('');
+}
+function saveTask(){
+  var title=$('mt-title-i').value.trim();
+  if(!title){toast('Task title is required.',false);return;}
+  var t={
+    id:editTask||tid++,
+    title:title, desc:$('mt-desc').value.trim(),
+    proj:parseInt($('mt-proj').value), assign:parseInt($('mt-assign').value),
+    prio:$('mt-prio').value, status:$('mt-status').value, due:$('mt-due').value
+  };
+  if(editTask){ tasks=tasks.map(function(x){return x.id===editTask?t:x;}); toast('Task updated!'); }
+  else { tasks.push(t); toast('Task created!'); }
+  closeM(); rKanban(); rDash();
+}
+function delTask(id){
+  tasks=tasks.filter(function(t){return t.id!==id;});
+  toast('Task deleted.'); closeM(); rKanban(); rDash();
+}
+
+function openInvite(){
+  if(!isAdmin()){toast('Only Admins can invite members.',false);return;}
+  $('i-name').value=''; $('i-email').value=''; $('i-role').value='Member';
+  showOv('m-inv');
+}
+function saveInvite(){
+  var name=$('i-name').value.trim(), email=$('i-email').value.trim(), role=$('i-role').value;
+  if(!name||!email){toast('Name and email are required.',false);return;}
+  if(users.find(function(u){return u.email===email;})){toast('Email already exists.',false);return;}
+  users.push({id:uid++,name:name,email:email,pwd:'changeme',role:role});
+  toast(name+' added to team!'); closeM(); rTeam();
+}
+function removeMember(id){
+  if(!isAdmin()){toast('Only Admins can remove members.',false);return;}
+  users=users.filter(function(u){return u.id!==id;});
+  toast('Member removed.'); rTeam();
+}
+
+function openDetail(id){
+  var t=tasks.find(function(x){return x.id===id;}); if(!t) return;
+  var a=user(t.assign), pr=proj(t.proj);
+  $('det-title').textContent=t.title;
+  $('det-body').innerHTML=
+    (isOverdue(t)?'<div class="obanner">⚠ This task is overdue</div>':'') +
+    (t.desc?'<p class="tx-sm tx-m mb8">'+esc(t.desc)+'</p>':'') +
+    '<div class="divider"></div>' +
+    '<table style="width:100%;font-size:13px;border-collapse:collapse">' +
+    row('Project', pr?esc(pr.name):'—') +
+    row('Assignee', a?esc(a.name):'Unassigned') +
+    row('Priority', '<span class="bdg '+(t.prio==='High'?'b-hi':t.prio==='Medium'?'b-me':'b-lo')+'">'+t.prio+'</span>') +
+    row('Status', '<span class="bdg '+sbdg(t.status)+'">'+slbl(t.status)+'</span>') +
+    row('Due Date', t.due||'—') +
+    '</table>';
+  $('det-foot').innerHTML=
+    '<button class="btn btn-g" onclick="closeM()">Close</button>' +
+    ((isAdmin()||t.assign===me.id)?'<button class="btn btn-p" onclick="openEditTask('+id+')">Edit</button>':'') +
+    (isAdmin()?'<button class="btn btn-d" onclick="delTask('+id+')">Delete</button>':'');
+  showOv('m-detail');
+}
+function row(lbl,val){
+  return '<tr><td style="padding:5px 0;color:var(--text2);width:90px">'+lbl+'</td><td style="padding:5px 0">'+val+'</td></tr>';
+}
+function esc(s){ var d=document.createElement('div'); d.textContent=s||''; return d.innerHTML; }
+</script>
+</body>
+</html>
